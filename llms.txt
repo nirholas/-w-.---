@@ -1,13 +1,15 @@
 # -w-.---
 
-> Three-dimensional recursive spatial subdivision.
+> d3-octree: a JavaScript octree for fast 3D nearest-neighbour, radius and collision queries over point sets. A copy of vasturiano/d3-octree.
 
--w-.--- is an open-source repository by nirholas, part of the three.ws ecosystem.
+-w-.--- is an open-source repository by nirholas, part of the three.ws ecosystem. It is a copy of vasturiano/d3-octree.
 
 ## Docs
 
 - [README](https://github.com/nirholas/-w-.---/blob/HEAD/README.md): install, usage and reference
 - [Installation](https://github.com/nirholas/-w-.---/blob/HEAD/README.md#installation)
+- [Quick start](https://github.com/nirholas/-w-.---/blob/HEAD/README.md#quick-start)
+- [FAQ](https://github.com/nirholas/-w-.---/blob/HEAD/README.md#faq)
 - [API Reference](https://github.com/nirholas/-w-.---/blob/HEAD/README.md#api-reference)
 - [AGENTS.md](https://github.com/nirholas/-w-.---/blob/HEAD/AGENTS.md): guidance for coding agents
 - [Full text for LLMs](https://github.com/nirholas/-w-.---/blob/HEAD/llms-full.txt): the README inlined
@@ -17,6 +19,5 @@
 - [Source](https://github.com/nirholas/-w-.---)
 - [Issues](https://github.com/nirholas/-w-.---/issues)
 - [Discussions](https://github.com/nirholas/-w-.---/discussions)
-- [Homepage](https://w-moomsi.vercel.app)
 - [three.ws](https://three.ws): the platform this is part of
 - [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)

@@ -1,12 +1,14 @@
 # -w-.---
 
-> Three-dimensional recursive spatial subdivision.
+> d3-octree: a JavaScript octree for fast 3D nearest-neighbour, radius and collision queries over point sets. A copy of vasturiano/d3-octree.
 
 # d3-octree
 
-Three-dimensional recursive spatial subdivision: the 3D analogue of [d3-quadtree](https://github.com/d3/d3-quadtree). An octree recursively partitions space into eight octants, which makes nearest-neighbour lookups and collision detection over large 3D point sets fast.
+[![GitHub stars](https://img.shields.io/github/stars/nirholas/-w-.---?style=flat&logo=github)](https://github.com/nirholas/-w-.---/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/-w-.---?style=flat)](https://github.com/nirholas/-w-.---/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/-w-.---/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/-w-.---/blob/HEAD/AGENTS.md)
 
-This repository is a copy of [vasturiano/d3-octree](https://github.com/vasturiano/d3-octree) by Vasco Asturiano.
+**d3-octree** is a JavaScript module that stores 3D points in an octree, a tree that recursively splits space into eight octants, so nearest-neighbour lookups, radius searches and collision queries over large point sets stay fast. It is the 3D analogue of [d3-quadtree](https://github.com/d3/d3-quadtree).
+
+This repository (`nirholas/-w-.---`) is a copy of [vasturiano/d3-octree](https://github.com/vasturiano/d3-octree) by Vasco Asturiano. The `d3-octree` package on npm is published from that upstream repository, not from this copy.
 
 ## Installation
 
@@ -18,11 +20,68 @@ npm install d3-octree
 import { octree } from 'd3-octree';
 ```
 
-Or from a CDN:
+Or from a CDN, which exposes `d3.octree`:
 
 ```html
 <script src="https://unpkg.com/d3-octree"></script>
 ```
+
+## Quick start
+
+```js
+import { octree } from 'd3-octree';
+
+const points = [[0, 0, 0], [1, 1, 1], [5, 5, 5], [9, 9, 9]];
+const tree = octree().addAll(points);   // default accessors read d[0], d[1], d[2]
+
+tree.size();                            // 4
+tree.find(4, 4, 4);                     // [5, 5, 5], the closest point
+tree.find(4, 4, 4, 1);                  // undefined, nothing within radius 1
+tree.findAllWithinRadius(1, 1, 1, 2);   // [[0, 0, 0], [1, 1, 1]]
+```
+
+For objects instead of arrays, pass accessors: `octree(data, d => d.x, d => d.y, d => d.z)`.
+
+## Develop
+
+```
+yarn install    # runs the prepare script: tests, lint, then a rollup build into dist/
+yarn test       # mocha 'test/**/*-test.js' && eslint src test
+```
+
+## FAQ
+
+### What is an octree?
+
+A tree where every internal node has up to eight children, one per octant of a cube. d3-octree uses it to index 3D points so a search only visits the octants that can contain a match.
+
+### How do I find the nearest point to a position?
+
+Call `tree.find(x, y, z)`. Add a fourth argument to limit the search radius. Without a radius it defaults to infinity, and it returns `undefined` when nothing is in range.
+
+### How do I get every point within a radius?
+
+Call `tree.findAllWithinRadius(x, y, z, radius)`. It returns an array, empty when nothing is within the radius.
+
+### Can I store objects instead of `[x, y, z]` arrays?
+
+Yes. Set the accessors with `tree.x(fn)`, `tree.y(fn)` and `tree.z(fn)`, or pass them as the 2nd to 4th arguments of `octree(data, x, y, z)`. They must return the same value for the same datum every time.
+
+### How do I move a point?
+
+Do not mutate its coordinates while it is in the tree. Call `tree.remove(datum)` and then `tree.add(datum)` at the new position, or build a new tree, which can be faster when many points move.
+
+### Does it work in the browser and in Node?
+
+Yes. It is an ES module (`"type": "module"`) with no runtime dependencies, and a UMD build (`dist/d3-octree.min.js`) is produced by `rollup -c` for script tags.
+
+### How is it different from d3-quadtree?
+
+Same API shape, one more dimension: it takes `x`, `y` and `z` accessors and splits space into eight octants instead of four quadrants.
+
+### Is this repository the official package?
+
+No. It is a copy of the upstream project. Report upstream issues at https://github.com/vasturiano/d3-octree. See the LICENSE file in this repository for the terms that apply here.
 
 ## API Reference
 
@@ -211,7 +270,32 @@ if (!node.length) do console.log(node.data); while (node = node.next);
 
 The point’s *x*-, *y*- and *z*-coordinates **must not be modified** while the point is in the octree. To update a point’s position, [remove](#octree_remove) the point and then re-[add](#octree_add) it to the octree at the new position. Alternatively, you may discard the existing octree entirely and create a new one from scratch; this may be more efficient if many of the points have moved.
 
-
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=nirholas/-w-.---&type=Date)](https://www.star-history.com/#nirholas/-w-.---&Date)
+
+## Support the project
+
+If -w-.--- saves you time, **[star it on GitHub](https://github.com/nirholas/-w-.---)**. Stars are how other developers and AI agents find the repositories worth trusting, and they cost you one click.
+
+Know someone who would use it? [Post on X](https://twitter.com/intent/tweet?text=-w-.---%3A%20Three-dimensional%20recursive%20spatial%20subdivision&url=https%3A%2F%2Fgithub.com%2Fnirholas%2F-w-.---) · [Share on Bluesky](https://bsky.app/intent/compose?text=-w-.---%3A%20Three-dimensional%20recursive%20spatial%20subdivision%20https%3A%2F%2Fgithub.com%2Fnirholas%2F-w-.---) · [Share on LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgithub.com%2Fnirholas%2F-w-.---) · [Submit to Hacker News](https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fgithub.com%2Fnirholas%2F-w-.---&t=-w-.---%3A%20Three-dimensional%20recursive%20spatial%20subdivision) · [Share on Reddit](https://www.reddit.com/submit?url=https%3A%2F%2Fgithub.com%2Fnirholas%2F-w-.---&title=-w-.---%3A%20Three-dimensional%20recursive%20spatial%20subdivision)
+
+## Built for AI agents too
+
+Coding agents and LLM tooling can read this repo directly: [AGENTS.md](./AGENTS.md), [llms.txt](./llms.txt), [llms-full.txt](./llms-full.txt). Point an agent at `https://github.com/nirholas/-w-.---` and it has the context it needs.
+
+## More from the same author
+
+- [All repositories by nirholas](https://github.com/nirholas/nirholas#readme): the full catalog, grouped by topic
+- [three.ws](https://three.ws): the platform for 3D AI agents with Solana wallets, a skill marketplace and x402 payments
+- Questions or ideas: [open an issue](https://github.com/nirholas/-w-.---/issues) or [start a discussion](https://github.com/nirholas/-w-.---/discussions)
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=nirholas/-w-.---)](https://github.com/nirholas/-w-.---/graphs/contributors)
+
+---
+
+<p align="center">
+  Built by <a href="https://github.com/nirholas"><b>nirholas</b></a> · <a href="https://x.com/nichxbt">@nichxbt</a> · <a href="https://github.com/nirholas">github.com/nirholas</a>
+</p>

@@ -5,9 +5,9 @@
 <!-- /three.ws:badges -->
 
 
-Three-dimensional recursive spatial subdivision — the 3D analogue of [d3-quadtree](https://github.com/d3/d3-quadtree). An octree recursively partitions space into eight octants, which makes nearest-neighbour lookups and collision detection over large 3D point sets fast.
+**d3-octree** is a JavaScript module that stores 3D points in an octree, a tree that recursively splits space into eight octants, so nearest-neighbour lookups, radius searches and collision queries over large point sets stay fast. It is the 3D analogue of [d3-quadtree](https://github.com/d3/d3-quadtree).
 
-This repository is a copy of [vasturiano/d3-octree](https://github.com/vasturiano/d3-octree) by Vasco Asturiano.
+This repository (`nirholas/-w-.---`) is a copy of [vasturiano/d3-octree](https://github.com/vasturiano/d3-octree) by Vasco Asturiano. The `d3-octree` package on npm is published from that upstream repository, not from this copy.
 
 ## Installation
 
@@ -19,11 +19,68 @@ npm install d3-octree
 import { octree } from 'd3-octree';
 ```
 
-Or from a CDN:
+Or from a CDN, which exposes `d3.octree`:
 
 ```html
 <script src="https://unpkg.com/d3-octree"></script>
 ```
+
+## Quick start
+
+```js
+import { octree } from 'd3-octree';
+
+const points = [[0, 0, 0], [1, 1, 1], [5, 5, 5], [9, 9, 9]];
+const tree = octree().addAll(points);   // default accessors read d[0], d[1], d[2]
+
+tree.size();                            // 4
+tree.find(4, 4, 4);                     // [5, 5, 5], the closest point
+tree.find(4, 4, 4, 1);                  // undefined, nothing within radius 1
+tree.findAllWithinRadius(1, 1, 1, 2);   // [[0, 0, 0], [1, 1, 1]]
+```
+
+For objects instead of arrays, pass accessors: `octree(data, d => d.x, d => d.y, d => d.z)`.
+
+## Develop
+
+```
+yarn install    # runs the prepare script: tests, lint, then a rollup build into dist/
+yarn test       # mocha 'test/**/*-test.js' && eslint src test
+```
+
+## FAQ
+
+### What is an octree?
+
+A tree where every internal node has up to eight children, one per octant of a cube. d3-octree uses it to index 3D points so a search only visits the octants that can contain a match.
+
+### How do I find the nearest point to a position?
+
+Call `tree.find(x, y, z)`. Add a fourth argument to limit the search radius. Without a radius it defaults to infinity, and it returns `undefined` when nothing is in range.
+
+### How do I get every point within a radius?
+
+Call `tree.findAllWithinRadius(x, y, z, radius)`. It returns an array, empty when nothing is within the radius.
+
+### Can I store objects instead of `[x, y, z]` arrays?
+
+Yes. Set the accessors with `tree.x(fn)`, `tree.y(fn)` and `tree.z(fn)`, or pass them as the 2nd to 4th arguments of `octree(data, x, y, z)`. They must return the same value for the same datum every time.
+
+### How do I move a point?
+
+Do not mutate its coordinates while it is in the tree. Call `tree.remove(datum)` and then `tree.add(datum)` at the new position, or build a new tree, which can be faster when many points move.
+
+### Does it work in the browser and in Node?
+
+Yes. It is an ES module (`"type": "module"`) with no runtime dependencies, and a UMD build (`dist/d3-octree.min.js`) is produced by `rollup -c` for script tags.
+
+### How is it different from d3-quadtree?
+
+Same API shape, one more dimension: it takes `x`, `y` and `z` accessors and splits space into eight octants instead of four quadrants.
+
+### Is this repository the official package?
+
+No. It is a copy of the upstream project. Report upstream issues at https://github.com/vasturiano/d3-octree. See the LICENSE file in this repository for the terms that apply here.
 
 ## API Reference
 
@@ -157,7 +214,7 @@ Returns all the data points within the given search *radius* of the position ⟨
 
 Visits each [node](#nodes) in the octree in pre-order traversal, invoking the specified *callback* with arguments *node*, *x0*, *y0*, *z0*, *x1*, *y1*, *z1* for each node, where *node* is the node being visited, ⟨*x0*, *y0*, *z0*⟩ are the lower bounds of the node, and ⟨*x1*, *y1*, *z1*⟩ are the upper bounds, and returns the octree. (Assuming that positive *x* is right, positive *y* is down and positive *z* is far, as is typically the case, ⟨*x0*, *y0*, *z0*⟩ is the top-left-front corner and ⟨*x1*, *y1*, *z1*⟩ is the lower-right-back corner; however, the coordinate system is arbitrary, so more formally *x0* <= *x1*, *y0* <= *y1* and *z0* <= *z1*.)
 
-If the *callback* returns true for a given node, then the children of that node are not visited; otherwise, all child nodes are visited. This can be used to quickly visit only parts of the tree, for example when using the [Barnes–Hut approximation](https://en.wikipedia.org/wiki/Barnes–Hut_simulation). Note, however, that child octants are always visited in sibling order: top-left-front, top-right-front, bottom-left-front, bottom-right-front, top-left-back, top-right-back, bottom-left-back, bottom-right-back. In cases such as [search](#octree_find), visiting siblings in a specific order may be faster.
+If the *callback* returns true for a given node, then the children of that node are not visited; otherwise, all child nodes are visited. This can be used to quickly visit only parts of the tree, for example when using the [Barnes-Hut approximation](https://en.wikipedia.org/wiki/Barnes-Hut_simulation). Note, however, that child octants are always visited in sibling order: top-left-front, top-right-front, bottom-left-front, bottom-right-front, top-left-back, top-right-back, bottom-left-back, bottom-right-back. In cases such as [search](#octree_find), visiting siblings in a specific order may be faster.
 
 As an example, the following visits the octree and returns all the nodes within a cubic extent [xmin, ymin, zmin, xmax, ymax, zmax], ignoring octants that cannot possibly contain any such node:
 

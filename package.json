@@ -1,12 +1,15 @@
 {
   "name": "d3-octree",
   "version": "1.1.0",
-  "description": "Three-dimensional recursive spatial subdivision.",
+  "description": "Octree for 3D points: fast nearest-neighbour, radius and collision queries by recursive spatial subdivision. The 3D analogue of d3-quadtree.",
   "keywords": [
     "d3",
     "d3-module",
     "octree",
-    "3d"
+    "3d",
+    "spatial-index",
+    "nearest-neighbor",
+    "collision-detection"
   ],
   "homepage": "https://github.com/vasturiano/d3-octree",
   "license": "SEE LICENSE IN LICENSE",
